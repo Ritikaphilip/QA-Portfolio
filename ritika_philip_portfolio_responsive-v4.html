@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ritika Philip | Manual QA Engineer & Game Tester</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f0f0f2;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #111827;
+      --text-muted: #52525b;
+      --text-subtle: #71717a;
+      --primary: #a32638;
+      --primary-hover: #881d2c;
+      --primary-soft: #fdf2f4;
+      --primary-border: #f5c6ce;
+      --navy-footer: #111827;
+      --navy-footer-border: #1f2937;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --header-h: 64px;
+      --hud-h: 54px;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 6px 18px rgba(17, 24, 39, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 20px);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--hud-h) + 20px);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Top Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 246, 247, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--header-h);
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      font-size: 0.85rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Pill Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--text);
+      background: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+    }
+
+    /* Full-Screen Bug Layer (Sits in open whitespace, bounces off content boxes) */
+    #bug-arena {
+      position: fixed;
+      inset: var(--header-h) 0 var(--hud-h) 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .bug-entity {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: crosshair;
+      user-select: none;
+      box-shadow: var(--shadow-md);
+      will-change: transform;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .bug-entity:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-md);
+    }
+
+    .bug-splash {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--bg-card);
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-md);
+      animation: floatUp 1.3s ease forwards;
+      z-index: 30;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(var(--sx), var(--sy)) scale(0.95); }
+      100% { opacity: 0; transform: translate(var(--sx), calc(var(--sy) - 26px)) scale(1.03); }
+    }
+
+    /* Main Content Layer */
+    main, footer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 48px 0 36px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5.2vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      width: fit-content;
+    }
+
+    .hero-lead {
+      max-width: 620px;
+      color: var(--text-muted);
+      font-size: clamp(0.98rem, 2vw, 1.08rem);
+      margin-bottom: 24px;
+    }
+
+    .hero-lead strong {
+      color: var(--text);
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+      width: fit-content;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      max-width: 620px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .stat-card span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Inline QA Playground Box */
+    .playground-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .playground-info {
+      flex: 1 1 280px;
+    }
+
+    .playground-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .playground-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .playground-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .unlocked-skills {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .unlocked-skills:empty {
+      display: none;
+    }
+
+    .skill-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .zero-bug-banner {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .zero-bug-banner.visible {
+      display: flex;
+    }
+
+    /* Sections */
+    section {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 28px;
+    }
+
+    .section-title-group h2 {
+      font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 360px;
+      text-align: right;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card p, .card li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .card strong {
+      color: var(--text);
+    }
+
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .badge-high {
+      color: var(--primary);
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .badge-pass {
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+      background: var(--emerald-bg);
+    }
+
+    /* Experience Header */
+    .exp-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Career Roadmap */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 14px;
+    }
+
+    .timeline-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline-year {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .timeline-item h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .timeline-item p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Defect Coverage */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .defect-card {
+      padding: 16px 18px;
+      gap: 6px;
+    }
+
+    .defect-card h3 {
+      font-size: 0.98rem;
+    }
+
+    .defect-card.hidden {
+      display: none;
+    }
+
+    /* Dark Navy Contact & Footer */
+    .contact-footer-wrap {
+      background: var(--navy-footer);
+      color: #f9fafb;
+      margin-top: 24px;
+    }
+
+    .contact-section {
+      padding: 56px 0 44px;
+      border-top: none;
+    }
+
+    .contact-pill {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fda4af;
+      background: rgba(163, 38, 56, 0.25);
+      border: 1px solid rgba(253, 164, 175, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .contact-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 28px;
+    }
+
+    .contact-left h2 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .contact-left p {
+      color: #9ca3af;
+      font-size: 0.95rem;
+      max-width: 480px;
+    }
+
+    .contact-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 240px;
+    }
+
+    .contact-right a, .contact-right span {
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--navy-footer-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .contact-right a:hover {
+      color: #ffffff;
+      border-bottom-color: #9ca3af;
+    }
+
+    .contact-right span:last-child {
+      border-bottom: none;
+      color: #9ca3af;
+      padding-bottom: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--navy-footer-border);
+      padding: 20px 0;
+      color: #9ca3af;
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    footer a {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    /* Compact Docked HUD Bar */
+    .bug-hud {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: var(--hud-h);
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 10px rgba(17, 24, 39, 0.05);
+      display: flex;
+      align-items: center;
+    }
+
+    .hud-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .hud-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hud-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      transition: all 0.2s ease;
+    }
+
+    .hud-pill.complete {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .hud-hint {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+
+    /* Clean View Mode */
+    body.clean-mode #bug-arena,
+    body.clean-mode .bug-hud {
+      display: none !important;
+    }
+
+    body.clean-mode {
+      padding-bottom: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 860px) {
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 12px 0 6px;
+        border-top: 1px solid var(--border);
+        gap: 12px;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .section-sub {
+        text-align: left;
+        max-width: 100%;
+      }
+
+      .hud-hint {
+        display: none;
+      }
+    }
+
+    @media print {
+      header, .bug-hud, #bug-arena, .playground-controls, .filter-bar {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .card, .stat-card, .timeline-item {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Collision-Aware Full-Screen Bug Layer -->
+  <div id="bug-arena" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation -->
+  <header>
+    <div class="container nav-bar">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        RITIKA PHILIP
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
+        <a href="#samples">Samples</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#defects">Defects</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-sm" id="shareBtn">Share ↗</button>
+        <a href="#contact" class="btn btn-sm btn-primary">Let's connect</a>
+        <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">☰ Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero -->
+    <section class="hero" style="border-top: none;">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Manual QA Engineer · Game &amp; Software Testing</div>
+      <h1 data-obstacle>Hi, I'm Ritika Philip.</h1>
+      <p class="hero-lead" data-obstacle>
+        I'm a <strong>Manual QA Engineer</strong> with ~2 years of experience across gaming, web, and mobile applications.
+        I analyze requirements, hunt down edge-case defects, and communicate clear findings that help teams ship with confidence.
+      </p>
+
+      <div class="hero-cta" data-obstacle>
+        <a href="#samples" class="btn btn-primary">Explore my work ↗</a>
+        <a href="mailto:ritikaphilip73@gmail.com" class="btn">Email me ↗</a>
+        <button class="btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" data-obstacle>
+          <strong>~2 yrs</strong>
+          <span>QA Experience</span>
+        </div>
+        <div class="stat-card" data-obstacle>
+          <strong>3 Platforms</strong>
+          <span>Web · Android · iOS</span>
+        </div>
+        <div class="stat-card" data-obstacle>
+          <strong>Live Ops</strong>
+          <span>MONOPOLY GO!</span>
+        </div>
+      </div>
+
+      <!-- Inline QA Playground Controls -->
+      <div class="playground-box" data-obstacle>
+        <div class="playground-info">
+          <div class="playground-title">🐞 Squash all 8 unique bugs to certify a bug-free build</div>
+          <div class="playground-desc">
+            Interactive QA playground: click roaming bugs anywhere in the open space around cards (or press <strong>Squash Next</strong>). Bugs dynamically avoid covering text and stop at <strong>8 / 8</strong>!
+          </div>
+        </div>
+        <div class="playground-controls">
+          <button class="btn btn-sm btn-primary" id="squashNextBtn">⚡ Squash Next</button>
+          <button class="btn btn-sm" id="spawnBugsBtn">+ Spawn Remaining</button>
+          <button class="btn btn-sm" id="resetBugsBtn">Reset</button>
+          <button class="btn btn-sm" id="cleanViewBtn">Clean view</button>
+        </div>
+        <div class="zero-bug-banner" id="zeroBugBanner">
+          <span>✅ 0 Active Defects Remaining — Build Passed QA Sign-Off!</span>
+          <span>All 8 unique QA strengths verified.</span>
+        </div>
+        <div class="unlocked-skills" id="unlockedSkills"></div>
+      </div>
+    </section>
+
+    <!-- 01 / About -->
+    <section id="about">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>01 / About</h2>
+        </div>
+        <p class="section-sub" data-obstacle>Curious by nature. Thorough by practice.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" data-obstacle>
+          <p>
+            <strong>I'm a Manual QA Engineer with hands-on experience testing live mobile games, web platforms, and Android/iOS apps.</strong>
+            My focus is understanding how a product should behave, uncovering where edge cases break, and giving developers the exact context needed to fix issues quickly.
+          </p>
+          <p>
+            With a background in Business Administration and Python full-stack training, I read requirements like a stakeholder, test like an end user, and communicate clearly across engineering and product teams.
+          </p>
+          <div class="badge-row">
+            <span class="badge">Root-Cause Analysis</span>
+            <span class="badge">Edge-Case Thinking</span>
+            <span class="badge">Cross-Platform Testing</span>
+            <span class="badge">Developer Communication</span>
+          </div>
+        </div>
+
+        <div class="card" data-obstacle>
+          <h3>My QA Approach</h3>
+          <ul>
+            <li>Understand requirements, acceptance criteria, and user intent first.</li>
+            <li>Cover positive, negative, boundary, and exploratory scenarios.</li>
+            <li>Capture crisp evidence: logs, screenshots, device &amp; build info.</li>
+            <li>Retest fixes thoroughly and guard critical flows against regressions.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / Skills & Toolkit -->
+    <section id="skills">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>02 / Skills &amp; Toolkit</h2>
+        </div>
+        <p class="section-sub" data-obstacle>Organized by testing craft, design technique, tools, and platforms—zero fluff.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" data-obstacle>
+          <span class="card-num">01</span>
+          <h3>Testing Methodologies</h3>
+          <p>Functional, Regression, Smoke, Sanity, Integration, Exploratory, Usability, Compatibility, Localization, UI/UX, and UAT.</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">02</span>
+          <h3>Test Design Techniques</h3>
+          <p>Boundary Value Analysis (BVA), Equivalence Partitioning, Positive &amp; Negative Testing, State Transition, and Error Guessing.</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">03</span>
+          <h3>Documentation &amp; Artifacts</h3>
+          <p>Requirement Analysis, Test Scenarios, Test Case Design, Bug Reporting (severity/priority, repro steps), and Test Execution Logs.</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">04</span>
+          <h3>Tools &amp; Platforms</h3>
+          <p>Jira, TestRail, Confluence, Postman (API Basics), Android, iOS, and Web browsers (DevTools basics).</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">05</span>
+          <h3>Technical Foundations</h3>
+          <p>REST API fundamentals (HTTP methods, status codes, JSON), SQL basics, and Python full-stack awareness.</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">06</span>
+          <h3>Processes &amp; Lifecycles</h3>
+          <p>Agile / Scrum ceremonies, SDLC, STLC, Bug Life Cycle, Release Sign-off, and Build Verification (BVT).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / Experience -->
+    <section id="experience">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>03 / Experience</h2>
+        </div>
+        <p class="section-sub" data-obstacle>Professional experience in mobile game QA and business applications.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" data-obstacle>
+          <div class="exp-meta">
+            <span>FEB 2026 — JUL 2026 · PUNE, INDIA · FULL-TIME</span>
+            <span>GAMING</span>
+          </div>
+          <h3>GlobalStep — Test Engineer · Game QA</h3>
+          <p><strong>Project:</strong> MONOPOLY GO!</p>
+          <ul>
+            <li>Performed manual QA across Android and iOS builds of a top-grossing live mobile game.</li>
+            <li>Validated gameplay mechanics, mini-games, events, albums, seasonal content, rewards, progression, IAPs, notifications, and localization.</li>
+            <li>Executed functional, regression, smoke, sanity, exploratory, and compatibility test passes.</li>
+            <li>Logged actionable defects in Jira with reproduction steps, expected vs. actual results, build details, and video/screenshot evidence.</li>
+            <li>Conducted retesting, regression checks, and release verification alongside QA and dev teams.</li>
+          </ul>
+        </div>
+
+        <div class="card" data-obstacle>
+          <div class="exp-meta">
+            <span>SEP 2024 — JAN 2026 · BHOPAL, INDIA · FULL-TIME</span>
+            <span>WEB &amp; MOBILE</span>
+          </div>
+          <h3>Third Eye Technologies — Quality Engineer</h3>
+          <p><strong>Focus:</strong> Fundraising &amp; Donation Workflows</p>
+          <ul>
+            <li>Analysed business requirements and acceptance criteria to author clear test scenarios and test cases.</li>
+            <li>Tested web, Android, and iOS applications, focusing on fundraising and donation workflows.</li>
+            <li>Validated payment flows, payment terminals, dashboards, forms, reports, filters, sorting, and data exports.</li>
+            <li>Verified authentication, session handling, password reset, account locking, and role-based access restrictions.</li>
+            <li>Applied positive, negative, and boundary testing; tracked defects in Jira through fix verification and release sign-off.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / QA Work Samples -->
+    <section id="samples">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>04 / QA Work Samples</h2>
+        </div>
+        <p class="section-sub" data-obstacle>Sanitized examples showing how I structure documentation.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" data-obstacle>
+          <span class="card-num">SAMPLE 01 · TEST CASE</span>
+          <h3>Donation Payment Form</h3>
+          <p>Boundary &amp; negative validation for a web checkout flow.</p>
+          <p><strong>TC_PAY_04:</strong> Amount &lt; min ($0 / -10)</p>
+          <p><strong>Expected:</strong> Inline error blocks submit.</p>
+          <div class="badge-row">
+            <span class="badge badge-pass">Status: PASS</span>
+          </div>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">SAMPLE 02 · BUG REPORT</span>
+          <h3>Live Event Reward Desync</h3>
+          <p>Clear, reproducible Jira defect structure.</p>
+          <p><strong>Env:</strong> Android 14 · Build 1.x</p>
+          <p><strong>Steps:</strong> Claim milestone → reconnect → reward counter lags until relaunch.</p>
+          <div class="badge-row">
+            <span class="badge badge-high">Severity: HIGH</span>
+          </div>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">SAMPLE 03 · EXECUTION LOG</span>
+          <h3>Regression Pass Summary</h3>
+          <p>Concise stakeholder-ready status snapshot.</p>
+          <p><strong>Executed:</strong> 48 cases (Web/iOS)</p>
+          <p><strong>Passed:</strong> 45 · <strong>Failed:</strong> 2 · <strong>Blocked:</strong> 1</p>
+          <p><strong>Note:</strong> 2 payment export bugs logged.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 / Career Roadmap -->
+    <section id="roadmap">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>05 / Career Roadmap</h2>
+        </div>
+        <p class="section-sub" data-obstacle>From business degree to breaking builds.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item" data-obstacle>
+          <div class="timeline-year">2023</div>
+          <h4>BBA — BSSS, Bhopal</h4>
+          <p>Process thinking, stakeholder communication, and user empathy.</p>
+        </div>
+        <div class="timeline-item" data-obstacle>
+          <div class="timeline-year">2024</div>
+          <h4>Python Full Stack — Cybrom</h4>
+          <p>Learned how software is built so I know where it breaks.</p>
+        </div>
+        <div class="timeline-item" data-obstacle>
+          <div class="timeline-year">2024–26</div>
+          <h4>Quality Engineer — Third Eye</h4>
+          <p>Web &amp; mobile QA: payments, dashboards, auth, and reports.</p>
+        </div>
+        <div class="timeline-item" data-obstacle>
+          <div class="timeline-year">2025</div>
+          <h4>Full Stack Tester — Testometer</h4>
+          <p>Structured training in QA processes, documentation, and tools.</p>
+        </div>
+        <div class="timeline-item" data-obstacle>
+          <div class="timeline-year">2026</div>
+          <h4>Test Engineer — GlobalStep</h4>
+          <p>Game QA on MONOPOLY GO! across Android and iOS builds.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / Defect Coverage -->
+    <section id="defects">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>06 / Defect Coverage</h2>
+        </div>
+        <p class="section-sub" data-obstacle>Filter the types of issues I catch during testing.</p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Defect categories" data-obstacle>
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="game">Game &amp; Graphics</button>
+        <button class="filter-btn" data-filter="perf">Performance</button>
+        <button class="filter-btn" data-filter="logic">Functional &amp; Logic</button>
+        <button class="filter-btn" data-filter="ui">UI &amp; Content</button>
+      </div>
+
+      <div class="grid-4" id="defectGrid">
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Collision</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Clipping</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Desync</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Invisible Wall</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Missing Textures</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Softlock</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Lost Progress</h3></div>
+        <div class="card defect-card" data-category="game" data-obstacle><span class="card-num">GAME &amp; GRAPHICS</span><h3>Progression Blocker</h3></div>
+
+        <div class="card defect-card" data-category="perf" data-obstacle><span class="card-num">PERFORMANCE</span><h3>UI Lag</h3></div>
+        <div class="card defect-card" data-category="perf" data-obstacle><span class="card-num">PERFORMANCE</span><h3>Freeze</h3></div>
+        <div class="card defect-card" data-category="perf" data-obstacle><span class="card-num">PERFORMANCE</span><h3>Infinite Loading</h3></div>
+        <div class="card defect-card" data-category="perf" data-obstacle><span class="card-num">PERFORMANCE</span><h3>Memory Leak</h3></div>
+        <div class="card defect-card" data-category="perf" data-obstacle><span class="card-num">PERFORMANCE</span><h3>Load Time</h3></div>
+        <div class="card defect-card" data-category="perf" data-obstacle><span class="card-num">PERFORMANCE</span><h3>Slow Search</h3></div>
+
+        <div class="card defect-card" data-category="logic" data-obstacle><span class="card-num">FUNCTIONAL &amp; LOGIC</span><h3>Crash</h3></div>
+        <div class="card defect-card" data-category="logic" data-obstacle><span class="card-num">FUNCTIONAL &amp; LOGIC</span><h3>Functional Bug</h3></div>
+        <div class="card defect-card" data-category="logic" data-obstacle><span class="card-num">FUNCTIONAL &amp; LOGIC</span><h3>Integration Bug</h3></div>
+        <div class="card defect-card" data-category="logic" data-obstacle><span class="card-num">FUNCTIONAL &amp; LOGIC</span><h3>Regression Bug</h3></div>
+        <div class="card defect-card" data-category="logic" data-obstacle><span class="card-num">FUNCTIONAL &amp; LOGIC</span><h3>Auth Bypass</h3></div>
+        <div class="card defect-card" data-category="logic" data-obstacle><span class="card-num">FUNCTIONAL &amp; LOGIC</span><h3>Broken Link</h3></div>
+
+        <div class="card defect-card" data-category="ui" data-obstacle><span class="card-num">UI &amp; CONTENT</span><h3>UI/UX Alignment</h3></div>
+        <div class="card defect-card" data-category="ui" data-obstacle><span class="card-num">UI &amp; CONTENT</span><h3>Localization</h3></div>
+        <div class="card defect-card" data-category="ui" data-obstacle><span class="card-num">UI &amp; CONTENT</span><h3>Responsive Layout</h3></div>
+        <div class="card defect-card" data-category="ui" data-obstacle><span class="card-num">UI &amp; CONTENT</span><h3>Inconsistency</h3></div>
+        <div class="card defect-card" data-category="ui" data-obstacle><span class="card-num">UI &amp; CONTENT</span><h3>Compatibility</h3></div>
+        <div class="card defect-card" data-category="ui" data-obstacle><span class="card-num">UI &amp; CONTENT</span><h3>Content</h3></div>
+      </div>
+    </section>
+
+    <!-- 07 / Education & Credentials -->
+    <section id="education">
+      <div class="section-header">
+        <div class="section-title-group" data-obstacle>
+          <h2>07 / Education &amp; Credentials</h2>
+        </div>
+        <p class="section-sub" data-obstacle>Academic foundation and technical training.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" data-obstacle>
+          <span class="card-num">2023</span>
+          <h3>Bachelor of Business Administration</h3>
+          <p>The Bhopal School of Social Sciences, Bhopal</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">2025</span>
+          <h3>Full Stack Tester</h3>
+          <p>Testometer · Virtual Certification</p>
+        </div>
+
+        <div class="card" data-obstacle>
+          <span class="card-num">2024</span>
+          <h3>Python Full Stack Development</h3>
+          <p>Cybrom Technology · Bhopal</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dark Navy Contact & Footer Block -->
+  <div class="contact-footer-wrap" id="contact">
+    <div class="container">
+      <section class="contact-section">
+        <span class="contact-pill">08 / CONTACT</span>
+        <div class="contact-grid">
+          <div class="contact-left">
+            <h2>Let's make software<br />work better.</h2>
+            <p>Open to opportunities in Manual QA, Software Testing, and Game QA.</p>
+          </div>
+          <div class="contact-right">
+            <a href="mailto:ritikaphilip73@gmail.com">ritikaphilip73@gmail.com <span>↗</span></a>
+            <a href="tel:+917415545620">+91 74155 45620 <span>↗</span></a>
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn Profile <span>↗</span></a>
+            <span>Bhopal, Madhya Pradesh, India</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="container footer-inner">
+        <span>© 2026 Ritika Philip · Manual QA Engineer · Game Tester</span>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Compact Docked HUD Bar -->
+  <div class="bug-hud" id="bugHud">
+    <div class="container hud-inner">
+      <div class="hud-score">
+        <span class="hud-pill" id="hudPill">🐞 <strong id="squashedCount">0</strong> / <span id="totalCount">8</span> Bugs</span>
+        <span class="hud-hint" id="hudHint">Squash all 8 unique bugs in open space for a bug-free build</span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-sm btn-primary" id="hudSquashBtn">⚡ Squash Next</button>
+        <button class="btn btn-sm" id="hudCleanBtn">Clean view</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Strictly finite catalog of 8 unique defects — zero duplicates, hard cap at 8
+      const UNIQUE_DEFECTS = [
+        { id: "ui-truncation", code: "UI Truncation", skill: "Localization & UI/UX Testing", icon: "🐞" },
+        { id: "regression", code: "Regression", skill: "Regression & Smoke Testing", icon: "🪲" },
+        { id: "boundary", code: "Boundary", skill: "Boundary Value Analysis", icon: "🐛" },
+        { id: "desync", code: "Desync", skill: "Live Ops & State Sync QA", icon: "🦟" },
+        { id: "crash", code: "Crash", skill: "Root-Cause & Log Triage", icon: "🕷️" },
+        { id: "api-error", code: "API 500", skill: "REST & JSON Validation", icon: "🐜" },
+        { id: "auth-bypass", code: "Auth Bypass", skill: "Role & Session Security", icon: "🪳" },
+        { id: "layout-shift", code: "Overflow", skill: "Cross-Viewport QA", icon: "🦗" }
+      ];
+
+      const MAX_BUGS = UNIQUE_DEFECTS.length; // Hard limit: 8 unique bugs total
+      const BUG_SIZE = 34;
+
+      const arena = document.getElementById("bug-arena");
+      const squashedCountEl = document.getElementById("squashedCount");
+      const totalCountEl = document.getElementById("totalCount");
+      const hudPill = document.getElementById("hudPill");
+      const hudHint = document.getElementById("hudHint");
+      const unlockedSkillsEl = document.getElementById("unlockedSkills");
+      const zeroBugBanner = document.getElementById("zeroBugBanner");
+      const squashNextBtn = document.getElementById("squashNextBtn");
+      const hudSquashBtn = document.getElementById("hudSquashBtn");
+      const spawnBugsBtn = document.getElementById("spawnBugsBtn");
+
+      let activeBugs = [];
+      let spawnedIds = new Set();
+      let squashedIds = new Set();
+
+      // Mobile Navigation Toggle
+      const menuToggle = document.getElementById("menuToggle");
+      const navLinks = document.getElementById("navLinks");
+      menuToggle.addEventListener("click", () => {
+        const isOpen = navLinks.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      navLinks.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+          navLinks.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // Share Button
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        const shareData = {
+          title: "Ritika Philip | Manual QA Engineer & Game Tester",
+          url: window.location.href
+        };
+        if (navigator.share) {
+          try { await navigator.share(shareData); } catch (e) {}
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(window.location.href);
+          const btn = document.getElementById("shareBtn");
+          btn.textContent = "Copied! ✓";
+          setTimeout(() => { btn.textContent = "Share ↗"; }, 1800);
+        }
+      });
+
+      // Collect visible content obstacle rectangles relative to #bug-arena
+      function getObstacleRects() {
+        const arenaRect = arena.getBoundingClientRect();
+        const nodes = document.querySelectorAll("[data-obstacle], .contact-footer-wrap");
+        const rects = [];
+        const pad = 6; // safety cushion around text/cards
+
+        nodes.forEach(node => {
+          if (node.classList.contains("hidden") || node.offsetParent === null) return;
+          const r = node.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+
+          const top = r.top - arenaRect.top - pad;
+          const bottom = r.bottom - arenaRect.top + pad;
+          const left = r.left - arenaRect.left - pad;
+          const right = r.right - arenaRect.left + pad;
+
+          // Only include obstacles currently intersecting the arena viewport
+          if (bottom > 0 && top < arenaRect.height && right > 0 && left < arenaRect.width) {
+            rects.push({ left, top, right, bottom });
+          }
+        });
+        return rects;
+      }
+
+      function overlapsAny(x, y, rects) {
+        const bx1 = x;
+        const by1 = y;
+        const bx2 = x + BUG_SIZE;
+        const by2 = y + BUG_SIZE;
+
+        for (let i = 0; i < rects.length; i++) {
+          const o = rects[i];
+          if (bx1 < o.right && bx2 > o.left && by1 < o.bottom && by2 > o.top) {
+            return o;
+          }
+        }
+        return null;
+      }
+
+      // Find guaranteed non-overlapping whitespace anywhere on screen
+      function findClearSpawnPoint(rects) {
+        const w = Math.max(100, arena.clientWidth - BUG_SIZE - 8);
+        const h = Math.max(100, arena.clientHeight - BUG_SIZE - 8);
+
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const x = Math.random() * w + 4;
+          const y = Math.random() * h + 4;
+          if (!overlapsAny(x, y, rects)) {
+            return { x, y };
+          }
+        }
+        // Fallback to clean top-right whitespace margin
+        return { x: Math.max(6, w - 12), y: 12 };
+      }
+
+      function spawnUniqueBug(defect) {
+        if (spawnedIds.has(defect.id) || spawnedIds.size >= MAX_BUGS) return;
+        spawnedIds.add(defect.id);
+
+        const rects = getObstacleRects();
+        const pos = findClearSpawnPoint(rects);
+
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "bug-entity";
+        el.textContent = defect.icon;
+        el.title = `Defect: ${defect.code} — Click to squash`;
+        el.setAttribute("aria-label", `Squash ${defect.code} bug`);
+
+        const speed = 0.75;
+        const angle = Math.random() * Math.PI * 2;
+        const bugObj = {
+          defect,
+          el,
+          x: pos.x,
+          y: pos.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed
+        };
+
+        el.style.transform = `translate(${bugObj.x}px, ${bugObj.y}px)`;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          squashBug(bugObj);
+        });
+
+        arena.appendChild(el);
+        activeBugs.push(bugObj);
+      }
+
+      function squashBug(bugObj) {
+        if (!bugObj) return;
+        const idx = activeBugs.indexOf(bugObj);
+        if (idx === -1) return;
+        activeBugs.splice(idx, 1);
+
+        if (squashedIds.has(bugObj.defect.id)) return;
+        squashedIds.add(bugObj.defect.id);
+
+        // Floating splash badge
+        const splash = document.createElement("div");
+        splash.className = "bug-splash";
+        splash.textContent = `✓ ${bugObj.defect.code} Fixed`;
+        const sx = Math.min(arena.clientWidth - 150, Math.max(8, bugObj.x));
+        const sy = Math.max(8, bugObj.y);
+        splash.style.setProperty("--sx", `${sx}px`);
+        splash.style.setProperty("--sy", `${sy}px`);
+        arena.appendChild(splash);
+        setTimeout(() => splash.remove(), 1300);
+
+        bugObj.el.remove();
+
+        // Add unique skill pill (never repeats)
+        const pill = document.createElement("span");
+        pill.className = "skill-pill";
+        pill.textContent = `${bugObj.defect.icon} ${bugObj.defect.code} — ${bugObj.defect.skill}`;
+        unlockedSkillsEl.appendChild(pill);
+
+        syncUIState();
+      }
+
+      function syncUIState() {
+        const squashedCount = squashedIds.size;
+        const unspawnedCount = MAX_BUGS - spawnedIds.size;
+        const allDone = squashedCount === MAX_BUGS;
+
+        squashedCountEl.textContent = squashedCount;
+        totalCountEl.textContent = MAX_BUGS;
+
+        squashNextBtn.disabled = allDone;
+        hudSquashBtn.disabled = allDone;
+        spawnBugsBtn.disabled = unspawnedCount === 0;
+        spawnBugsBtn.textContent = unspawnedCount > 0 ? `+ Spawn Remaining (${unspawnedCount})` : "All 8 Spawned";
+
+        if (allDone) {
+          hudPill.classList.add("complete");
+          hudHint.textContent = "0 bugs left — Portfolio passed QA sign-off!";
+          zeroBugBanner.classList.add("visible");
+        } else {
+          hudPill.classList.remove("complete");
+          hudHint.textContent = `${MAX_BUGS - squashedCount} unique defect${MAX_BUGS - squashedCount === 1 ? "" : "s"} remaining in open space`;
+          zeroBugBanner.classList.remove("visible");
+        }
+      }
+
+      function initBugs(initialCount = 5) {
+        arena.innerHTML = "";
+        activeBugs = [];
+        spawnedIds.clear();
+        squashedIds.clear();
+        unlockedSkillsEl.innerHTML = "";
+
+        for (let i = 0; i < Math.min(initialCount, MAX_BUGS); i++) {
+          spawnUniqueBug(UNIQUE_DEFECTS[i]);
+        }
+        syncUIState();
+      }
+
+      // Full-screen animation loop with real-time content obstacle collision deflection
+      function animateBugs() {
+        if (!document.body.classList.contains("clean-mode") && activeBugs.length > 0) {
+          const maxX = Math.max(10, arena.clientWidth - BUG_SIZE - 4);
+          const maxY = Math.max(10, arena.clientHeight - BUG_SIZE - 4);
+          const rects = getObstacleRects();
+
+          for (let i = 0; i < activeBugs.length; i++) {
+            const b = activeBugs[i];
+
+            // Try horizontal step
+            let nextX = b.x + b.vx;
+            if (nextX < 4 || nextX > maxX || overlapsAny(nextX, b.y, rects)) {
+              b.vx *= -1;
+              nextX = Math.min(maxX, Math.max(4, b.x + b.vx));
+            }
+            if (!overlapsAny(nextX, b.y, rects)) {
+              b.x = nextX;
+            }
+
+            // Try vertical step
+            let nextY = b.y + b.vy;
+            if (nextY < 4 || nextY > maxY || overlapsAny(b.x, nextY, rects)) {
+              b.vy *= -1;
+              nextY = Math.min(maxY, Math.max(4, b.y + b.vy));
+            }
+            if (!overlapsAny(b.x, nextY, rects)) {
+              b.y = nextY;
+            }
+
+            // If user scrolled an obstacle over the bug, smoothly relocate to open whitespace
+            if (overlapsAny(b.x, b.y, rects)) {
+              const safePos = findClearSpawnPoint(rects);
+              b.x = safePos.x;
+              b.y = safePos.y;
+            }
+
+            b.el.style.transform = `translate(${b.x}px, ${b.y}px)`;
+          }
+        }
+
+        requestAnimationFrame(animateBugs);
+      }
+
+      // Squash Next: squashes an active bug or spawns & squashes the next unspawned unique bug
+      function handleSquashNext() {
+        if (squashedIds.size >= MAX_BUGS) return;
+        if (activeBugs.length === 0) {
+          const nextDefect = UNIQUE_DEFECTS.find(d => !spawnedIds.has(d.id));
+          if (nextDefect) spawnUniqueBug(nextDefect);
+        }
+        if (activeBugs.length > 0) {
+          squashBug(activeBugs[0]);
+        }
+      }
+
+      squashNextBtn.addEventListener("click", handleSquashNext);
+      hudSquashBtn.addEventListener("click", handleSquashNext);
+
+      // Spawn Remaining: spawns only the remaining unspawned unique bugs (up to total cap of 8)
+      spawnBugsBtn.addEventListener("click", () => {
+        UNIQUE_DEFECTS.forEach(defect => {
+          if (!spawnedIds.has(defect.id)) {
+            spawnUniqueBug(defect);
+          }
+        });
+        syncUIState();
+      });
+
+      document.getElementById("resetBugsBtn").addEventListener("click", () => {
+        initBugs(5);
+      });
+
+      function toggleCleanView() {
+        const isClean = document.body.classList.toggle("clean-mode");
+        const label = isClean ? "Show bugs" : "Clean view";
+        document.getElementById("cleanViewBtn").textContent = label;
+        document.getElementById("hudCleanBtn").textContent = label;
+      }
+
+      document.getElementById("cleanViewBtn").addEventListener("click", toggleCleanView);
+      document.getElementById("hudCleanBtn").addEventListener("click", toggleCleanView);
+
+      // Defect Coverage Filter
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const defectCards = document.querySelectorAll(".defect-card");
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const filter = btn.dataset.filter;
+          defectCards.forEach(card => {
+            if (filter === "all" || card.dataset.category === filter) {
+              card.classList.remove("hidden");
+            } else {
+              card.classList.add("hidden");
+            }
+          });
+        });
+      });
+
+      initBugs(5);
+      animateBugs();
+    })();
+  </script>
+</body>
+</html>
